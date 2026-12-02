@@ -244,7 +244,7 @@ MIT, see [LICENSE](LICENSE). Credits and licenses of everything RunelessRPG uses
 - The mana item texture and the effect icons are from [RPGMana](https://github.com/cleannrooster/rpgmana) by
   cleannrooster (MIT License, see [CREDITS.md](CREDITS.md)), which was also the idea source for several enchantments and potions (own implementation,
   no code used).
-- The attribute icons are from the "RPG Icon Pack – 400+ Skills and Spells" by Clockwork Raven Studios.
+- The attribute icons are my own work.
 - The idea of the generated cost report is inspired by Savaru's Mana.
 - RunelessRPG is an unofficial add-on and not affiliated with Spell Engine, Miki's Fantasy HUD, Apotheosis or any of
   the other mods.

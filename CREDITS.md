@@ -49,9 +49,7 @@ SOFTWARE.
 
 ## Attribute icons
 
-- `assets/runelessrpg/textures/attribute_icon/*.png` (the six attribute icons): from
-  **"RPG Icon Pack – 400+ Skills and Spells"** by Clockwork Raven Studios. `mana_cost` is recolored; `mana_leech` and
-  `spell_mana_leech` have an added "+".
+The six attribute icons (`assets/runelessrpg/textures/attribute_icon/*.png`) are my own work and fall under the MIT License of RunelessRPG.
 
 ## Spell cost report
 

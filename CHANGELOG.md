@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.2
+
+### New attribute icons
+
+- New icons of my own for all six attributes (Max Mana, Mana Regeneration, Mana Cost, Overcharge, Mana Leech, Spell Mana Leech), in the same style as before and at 16×16, so they are easier to read in tooltips and attribute lists.
+- No gameplay changes: same values, configs, defaults and display.
+- Same network protocol as 0.4.0 and 0.4.1 (11): clients and servers with 0.4.1 and 0.4.2 work together.
+
 ## 0.4.1
 
 ### Overcharge API for other mods' spells
