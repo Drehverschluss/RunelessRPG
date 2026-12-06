@@ -342,6 +342,17 @@ public final class ManaCosts {
         return Math.max(modeLimit, BorrowedPower.debtLimit(player, settings));
     }
 
+    /**
+     * Debt limit without a spell (positive amount), for displays: the Borrowed Power share while it is active, otherwise
+     * infinite in the DEBT mode and 0 in FULL_COST and DEBT_LIMIT (the limit of DEBT_LIMIT depends on the spell's cost).
+     */
+    public static double debtLimit(Player player, CostSettings settings) {
+        if (BorrowedPower.isActive(player)) {
+            return BorrowedPower.debtLimit(player, settings);
+        }
+        return settings.manaMode() == ManaMode.DEBT ? Double.POSITIVE_INFINITY : 0.0;
+    }
+
     /** Whether paying for spells may take the mana below 0 (a debt mode, or Borrowed Power). */
     public static boolean allowsDebt(Player player, CostSettings settings) {
         return settings.manaMode() != ManaMode.FULL_COST || BorrowedPower.isActive(player);

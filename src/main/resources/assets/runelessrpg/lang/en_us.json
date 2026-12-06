@@ -55,6 +55,7 @@
   "runelessrpg.editor.option.style": "Style",
   "runelessrpg.editor.option.text": "Text",
   "runelessrpg.editor.option.visible": "Visible",
+  "runelessrpg.editor.external": "The mana display is provided by %s",
   "runelessrpg.style.auto": "Auto",
   "runelessrpg.style.thin": "Thin",
   "runelessrpg.style.miki": "Miki",

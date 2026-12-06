@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.3
+
+### API for HUD mods
+
+- New experimental API for HUD mods that show the mana themselves. Without such a mod nothing changes in the game: same values, same display, same configs and defaults.
+- `setExternalManaDisplay` (client): a HUD mod tells RunelessRPG that it shows the mana. The bar, the number and their hover tooltip are then off, and the layout editor only says which mod provides the display. With `null` everything is back as before without a restart; the saved position, style and visibility are never touched. `getExternalManaDisplay` returns the mod id.
+- "Missing Mana", `ManaInsufficientEvent`, the display factor and the mana in spell and potion tooltips stay as they are.
+- `isBorrowedPowerActive`, `allowsDebt` and `getDebtLimit` (client and server): how far a player may go into mana debt, e.g. for a debt display.
+- Same network protocol as 0.4.0 to 0.4.2 (11): clients and servers with 0.4.2 and 0.4.3 work together.
+
 ## 0.4.2
 
 ### New attribute icons

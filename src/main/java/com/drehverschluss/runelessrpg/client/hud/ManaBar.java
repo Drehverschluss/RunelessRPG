@@ -3,6 +3,7 @@ package com.drehverschluss.runelessrpg.client.hud;
 import com.drehverschluss.runelessrpg.attribute.RunelessAttributes;
 import com.drehverschluss.runelessrpg.client.ClientManaState;
 import com.drehverschluss.runelessrpg.client.config.RunelessClientConfig;
+import com.drehverschluss.runelessrpg.util.ExternalManaDisplay;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
@@ -416,9 +417,9 @@ public final class ManaBar {
         return maxMana(player) > 0.0;
     }
 
-    /** @return true if the bar or the number should be drawn right now */
+    /** @return true if the bar or the number should be drawn right now (never while another mod shows the mana) */
     public boolean shouldRender() {
-        return canRender() && (visible || ManaText.INSTANCE.isVisible());
+        return !ExternalManaDisplay.isActive() && canRender() && (visible || ManaText.INSTANCE.isVisible());
     }
 
     public void render(GuiGraphics graphics, Pass pass) {

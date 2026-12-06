@@ -5,23 +5,29 @@ import com.drehverschluss.runelessrpg.client.hud.ManaBar;
 import com.drehverschluss.runelessrpg.client.hud.ManaBarStyle;
 import com.drehverschluss.runelessrpg.client.hud.ManaText;
 import com.drehverschluss.runelessrpg.client.hud.TextMode;
+import com.drehverschluss.runelessrpg.util.ExternalManaDisplay;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.neoforged.fml.ModList;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * Layout editor for the two HUD elements, the mana display and the mana number ("Mana Text"): drag to move, scroll to
  * scale (the number in sharp steps), right click to show / hide, arrow keys to nudge (shift = 10 px). Dragging the
  * display moves an attached number along; Ctrl while releasing the number (or the Detach/Attach button) detaches or
  * attaches it. The layout is saved when the screen is closed.
+ * <p>
+ * While another mod shows the mana ({@link ExternalManaDisplay}), the screen only says so: nothing to edit, nothing saved.
  * <p>
  * Based on {@code HudEditScreen} from Perilscope (same author, MIT).
  */
@@ -58,6 +64,14 @@ public final class ManaHudEditScreen extends Screen {
     private Button textButton;
     private Button visibleButton;
     private Button attachButton;
+    /** Note shown instead of the editor while another mod shows the mana (null = normal editor). */
+    @Nullable
+    private MultiLineLabel externalNote;
+    /** Id the note was made for. */
+    @Nullable
+    private String externalId;
+    /** True once the normal editor was open: only then there may be changes to save. */
+    private boolean editable;
 
     public ManaHudEditScreen(@Nullable Screen parent) {
         super(Component.translatable("runelessrpg.editor.title"));
@@ -66,6 +80,13 @@ public final class ManaHudEditScreen extends Screen {
 
     @Override
     protected void init() {
+        externalId = ExternalManaDisplay.modId();
+        if (externalId != null) {
+            initExternalNote(externalId);
+            return;
+        }
+        externalNote = null;
+        editable = true;
         // Controls in the middle of the screen: the bar's usual places (bottom, corners) stay free for dragging.
         int top = height / 2 - 30;
         anchorY = top;
@@ -93,6 +114,27 @@ public final class ManaHudEditScreen extends Screen {
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
                 .bounds(width / 2 + 2, bottomY, BUTTON_WIDTH, BUTTON_HEIGHT).build());
         refreshButtons();
+    }
+
+    /** Another mod shows the mana: a note with its name and the Done button. */
+    private void initExternalNote(String modId) {
+        selected = null;
+        dragging = null;
+        guideX = -1;
+        guideY = -1;
+        String name = ModList.get().getModContainerById(modId).map(mod -> mod.getModInfo().getDisplayName()).orElse(modId);
+        externalNote = MultiLineLabel.create(font, Component.translatable("runelessrpg.editor.external", name), width - 20);
+        hintY = height / 2 - 30;
+        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
+                .bounds((width - BUTTON_WIDTH) / 2, hintY + externalNote.getLineCount() * font.lineHeight + 8, BUTTON_WIDTH, BUTTON_HEIGHT).build());
+    }
+
+    @Override
+    public void tick() {
+        // The other mod can take over or give back the display while the editor is open
+        if (!Objects.equals(externalId, ExternalManaDisplay.modId())) {
+            rebuildWidgets();
+        }
     }
 
     private Button optionButton(Runnable action) {
@@ -143,6 +185,10 @@ public final class ManaHudEditScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        if (externalNote != null) {
+            externalNote.renderCentered(graphics, width / 2, hintY);
+            return;
+        }
         ManaBar bar = ManaBar.INSTANCE;
         bar.renderPreview(graphics);
         Element hovered = elementAt(mouseX, mouseY);
@@ -179,6 +225,9 @@ public final class ManaHudEditScreen extends Screen {
     /** The element under the mouse; the number wins, it is drawn on top. */
     @Nullable
     private Element elementAt(double mouseX, double mouseY) {
+        if (externalNote != null) {
+            return null;
+        }
         ManaText.Layout text = ManaText.INSTANCE.currentLayout(width, height);
         if (text != null && text.bounds().contains(mouseX, mouseY)) {
             return Element.TEXT;
@@ -311,7 +360,9 @@ public final class ManaHudEditScreen extends Screen {
 
     @Override
     public void onClose() {
-        RunelessClientConfig.save();
+        if (editable) {
+            RunelessClientConfig.save();
+        }
         minecraft.setScreen(parent);
     }
 

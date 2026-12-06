@@ -9,7 +9,9 @@ import com.drehverschluss.runelessrpg.cost.SpellCostInfo;
 import com.drehverschluss.runelessrpg.impact.ForeignSpellHits;
 import com.drehverschluss.runelessrpg.impact.Overcharge;
 import com.drehverschluss.runelessrpg.mana.ManaManager;
+import com.drehverschluss.runelessrpg.potion.BorrowedPower;
 import com.drehverschluss.runelessrpg.util.DisplayUnit;
+import com.drehverschluss.runelessrpg.util.ExternalManaDisplay;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -20,6 +22,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.spell_engine.api.spell.Spell;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.OptionalDouble;
 import java.util.Set;
@@ -32,13 +35,20 @@ import java.util.Set;
  * {@code 0 … max_mana}, synchronized to the client and reported with a {@link ManaChangeEvent}
  * ({@link ManaChangeEvent.Reason#API}).
  * <p>
- * The sections "Other mana systems" (since 0.4.0) and "Overcharge for other mods' spells" (since 0.4.1) at the end
- * are experimental and may still change in later versions.
+ * The sections "Other mana systems" (since 0.4.0), "Overcharge for other mods' spells" (since 0.4.1) and "Mana displays
+ * of HUD mods" (since 0.4.3) at the end are experimental and may still change in later versions.
  */
 public final class RunelessApi {
     private RunelessApi() {}
 
-    /** @return the current mana of the player (may be negative after casting in a debt mode) */
+    /**
+     * Current mana; below 0 the player is in debt (a debt mode or Borrowed Power). This is also true with another mod's
+     * {@link ManaStorage} that cannot go below 0: the value is then {@code storage − debt account}, and the server sends
+     * exactly this value to the client. So on the client {@code max(0, −getMana(player))} is always the whole debt. The
+     * client only knows the mana of the local player.
+     *
+     * @return the current mana of the player (may be negative)
+     */
     public static double getMana(Player player) {
         return ManaManager.getMana(player);
     }
@@ -441,5 +451,90 @@ public final class RunelessApi {
     @ApiStatus.Experimental
     public static void setOverchargeSnapshot(Entity entity, double bonus) {
         Overcharge.storeSnapshot(entity, bonus);
+    }
+
+    // ============================================================ mana displays of HUD mods (experimental, since 0.4.3)
+
+    /**
+     * Tells RunelessRPG that another mod shows the mana itself (client only). While an id is set, RunelessRPG draws
+     * neither its bar nor its number, shows no tooltip at their place, and its layout editor only says which mod provides
+     * the display. The player's settings of the bar (position, style, visible) are not touched; with {@code null}
+     * everything is back as before, without a restart.
+     * <p>
+     * Can be called at any time, also repeatedly with the same id, e.g. when the player turns your HUD on or off. The
+     * last call wins, whichever mod made it: give the display back only if {@link #getExternalManaDisplay} is still your
+     * id. The id is kept until it is changed or the game is closed, also across servers. Ignored on a dedicated server.
+     * <p>
+     * Unchanged: {@link ManaInsufficientEvent}, Spell Engine's "Missing Mana" message, the display factor, and the mana
+     * in spell and potion tooltips.
+     * <p>
+     * With RunelessRPG Mana Bridge, its settings {@code manaDisplay} and {@code showRunelessBarOnDebt} then only matter
+     * for the bars of other mods; RunelessRPG's bar stays off, also in debt.
+     *
+     * @param modId the id of the mod that shows the mana (the editor shows its name), or {@code null} to give the display
+     *              back to RunelessRPG (a blank id counts as {@code null})
+     * @apiNote Experimental: may still change in later versions.
+     */
+    @ApiStatus.Experimental
+    public static void setExternalManaDisplay(@Nullable String modId) {
+        ExternalManaDisplay.set(modId);
+    }
+
+    /**
+     * @return the id set with {@link #setExternalManaDisplay}, or {@code null} if RunelessRPG shows the mana itself
+     *         (always {@code null} on a dedicated server)
+     * @apiNote Experimental: may still change in later versions.
+     */
+    @ApiStatus.Experimental
+    @Nullable
+    public static String getExternalManaDisplay() {
+        return ExternalManaDisplay.modId();
+    }
+
+    /**
+     * Whether the player has the effect Borrowed Power. Client and server; a client only knows the effects of the local
+     * player.
+     *
+     * @apiNote Experimental: may still change in later versions.
+     */
+    @ApiStatus.Experimental
+    public static boolean isBorrowedPowerActive(Player player) {
+        return BorrowedPower.isActive(player);
+    }
+
+    /**
+     * Whether paying for spells can take the mana of the player below 0 right now: {@code manaMode} {@code DEBT} or
+     * {@code DEBT_LIMIT}, or Borrowed Power. Client (with the settings the server sent, local player) and server.
+     *
+     * @apiNote Experimental: may still change in later versions.
+     */
+    @ApiStatus.Experimental
+    public static boolean allowsDebt(Player player) {
+        return ManaCosts.allowsDebt(player, CostSettings.forSide(player.level().isClientSide()));
+    }
+
+    /**
+     * How far below 0 the mana of the player may go, independent of a single spell, e.g. as the scale of a debt display.
+     * Positive, in RunelessRPG mana (without the display factor). Client (local player) and server.
+     * <ul>
+     *   <li>With Borrowed Power, in every {@code manaMode}: {@code borrowedPowerDebtPercent} % of {@link #getMaxMana}
+     *       (with another mod's {@link ManaStorage}: of its maximum).</li>
+     *   <li>{@code DEBT} without Borrowed Power: {@link Double#POSITIVE_INFINITY}, there is no limit. Check for it before
+     *       you divide by the value.</li>
+     *   <li>{@code FULL_COST} without Borrowed Power: 0.</li>
+     *   <li>{@code DEBT_LIMIT} without Borrowed Power: 0, although {@link #allowsDebt} is {@code true}. The limit of this
+     *       mode is {@code maxDebtPercent} % of the cost of the spell being cast, so it cannot be given without a spell.
+     *       For a certain amount use {@link #canAfford} and {@link #getMissingMana}.</li>
+     * </ul>
+     * The current debt {@code max(0, −getMana(player))} can be larger than this value: in {@code DEBT} a cast with any
+     * mana above 0 is always allowed (also with Borrowed Power), an expensive spell in {@code DEBT_LIMIT} can go deeper,
+     * and a debt stays when Borrowed Power ends. Clamp the display.
+     *
+     * @return the limit, 0 or above, or {@link Double#POSITIVE_INFINITY}
+     * @apiNote Experimental: may still change in later versions.
+     */
+    @ApiStatus.Experimental
+    public static double getDebtLimit(Player player) {
+        return ManaCosts.debtLimit(player, CostSettings.forSide(player.level().isClientSide()));
     }
 }

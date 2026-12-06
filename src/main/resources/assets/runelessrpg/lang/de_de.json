@@ -55,6 +55,7 @@
   "runelessrpg.editor.option.style": "Stil",
   "runelessrpg.editor.option.text": "Text",
   "runelessrpg.editor.option.visible": "Sichtbar",
+  "runelessrpg.editor.external": "Die Mana-Anzeige kommt von %s",
   "runelessrpg.style.auto": "Automatisch",
   "runelessrpg.style.thin": "Schmal",
   "runelessrpg.style.miki": "Miki",
