@@ -11,7 +11,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 
 import java.util.List;
@@ -60,11 +59,12 @@ public final class ManaHudTooltip {
         double max = ManaBar.maxMana(player);
         double regen = player.getAttributes().hasAttribute(RunelessAttributes.MANA_REGEN)
                 ? player.getAttributeValue(RunelessAttributes.MANA_REGEN) : 0.0;
-        // Mana amounts in the display unit
+        // Mana amounts in the display unit: whole numbers like at the bar, the regeneration with decimals
         double factor = DisplayUnit.factor();
         String rate = (regen >= 0 ? "+" : "") + CostFormat.format(regen * factor);
         return List.of(
-                Component.translatable("runelessrpg.hud.tooltip.mana", String.valueOf(Mth.floor(mana * factor)), CostFormat.format(max * factor)),
+                Component.translatable("runelessrpg.hud.tooltip.mana", String.valueOf(ManaText.whole(mana * factor)),
+                        String.valueOf(ManaText.whole(max * factor))),
                 Component.translatable("runelessrpg.hud.tooltip.regen", rate).withStyle(ChatFormatting.GRAY));
     }
 }

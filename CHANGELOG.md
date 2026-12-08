@@ -30,9 +30,13 @@
 
 - `canAfford`, `getMissingMana` and `spend` include Bloodprice, and every `spend` above 0 counts as a cast for Ascendant. So both set bonuses also work for Iron's and Ars spells with RunelessRPG Mana Bridge 0.2.0. No signatures changed.
 
+### Mana display
+
+- The mana bar and its tooltip show whole numbers: a full bar reads "33 / 33" instead of "33 / 33.6".
+
 ### Without Curios API nothing changes
 
-- Same values, configs and display as 0.4.3, and the new items do not exist.
+- Same values, configs and display as 0.4.3 (apart from the whole numbers at the mana bar), and the new items do not exist.
 - Same network protocol as 0.4.0 to 0.4.3 (11): without Curios API, clients and servers with 0.4.3 and 0.5.0 work together. With Curios API both need 0.5.0.
 
 ## 0.4.3

@@ -2,7 +2,6 @@ package com.drehverschluss.runelessrpg.client.hud;
 
 import com.drehverschluss.runelessrpg.client.ClientManaState;
 import com.drehverschluss.runelessrpg.client.config.RunelessClientConfig;
-import com.drehverschluss.runelessrpg.util.CostFormat;
 import com.drehverschluss.runelessrpg.util.DisplayUnit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -47,6 +46,8 @@ public final class ManaText {
      * like Minecraft's own text at GUI scale 2), or 1 at GUI scale 1.
      */
     private static final int MIN_SCREEN_PIXELS = 2;
+    /** Added before rounding down, so a floating point error (111.99999) still reads 112. */
+    private static final double WHOLE_TOLERANCE = 0.001;
 
     private boolean visible = true;
     private boolean attached = true;
@@ -105,9 +106,18 @@ public final class ManaText {
 
     // ------------------------------------------------------------------ text and sizes
 
-    /** Up to 999 in full, then shortened ("1.2k", "15k"), always rounded towards zero. */
+    /**
+     * The whole number shown for a mana amount (already in the display unit) or a percentage: rounded down, with a small
+     * tolerance for floating point errors. Debt always stays visible: a value below 0 is never shown above -1.
+     */
+    static long whole(double value) {
+        long n = (long) Math.floor(value + WHOLE_TOLERANCE);
+        return value < 0.0 ? Math.min(n, -1L) : n;
+    }
+
+    /** The {@link #whole} number: up to 999 in full, then shortened ("1.2k", "15k", rounded towards zero). */
     static String shortNumber(double value) {
-        long n = (long) Math.floor(value);
+        long n = whole(value);
         if (Math.abs(n) < 1000) {
             return Long.toString(n);
         }
@@ -119,15 +129,18 @@ public final class ManaText {
         return (n / 1000) + "k";
     }
 
-    /** Text of the number; mana amounts in the display unit ({@link DisplayUnit}), the percentage unchanged. */
+    /**
+     * Text of the number, always in {@link #whole} numbers, so a full bar shows "112 / 112" with 112.5 max mana. Mana
+     * amounts in the display unit ({@link DisplayUnit}), the percentage independent of it.
+     */
     static String text(TextMode mode, double mana, double max) {
         double factor = DisplayUnit.factor();
         double shownMana = mana * factor;
         double shownMax = max * factor;
         return switch (mode) {
             case CURRENT -> shortNumber(shownMana);
-            case CURRENT_MAX -> shortNumber(shownMana) + " / " + (shownMax < 1000 ? CostFormat.format(shownMax) : shortNumber(shownMax));
-            case PERCENT -> Math.round(mana / max * 100.0) + "%";
+            case CURRENT_MAX -> shortNumber(shownMana) + " / " + shortNumber(shownMax);
+            case PERCENT -> whole(mana / max * 100.0) + "%";
             default -> "";
         };
     }
