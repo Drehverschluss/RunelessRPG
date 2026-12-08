@@ -12,6 +12,8 @@ import com.drehverschluss.runelessrpg.enchantment.LeechEnchantments;
 import com.drehverschluss.runelessrpg.impact.ManaLeech;
 import com.drehverschluss.runelessrpg.impact.Overcharge;
 import com.drehverschluss.runelessrpg.item.RunelessItems;
+import com.drehverschluss.runelessrpg.jewelry.Jewelry;
+import com.drehverschluss.runelessrpg.jewelry.JewelryLootModifier;
 import com.drehverschluss.runelessrpg.mana.ManaAttachments;
 import com.drehverschluss.runelessrpg.mana.ManaEvents;
 import com.drehverschluss.runelessrpg.network.RunelessNetwork;
@@ -51,7 +53,11 @@ public class RunelessRPG {
         ManaLeech.register();
         LeechEnchantments.register();
         DisabledEnchantmentsLootModifier.register(modEventBus);
+        JewelryLootModifier.register(modEventBus);
         Overcharge.register();
+        if (Jewelry.isEnabled()) {
+            Jewelry.register(modEventBus, modContainer);
+        }
         ApotheosisIntegration.register(modEventBus);
         if (ModList.get().isLoaded("apotheosis")) {
             try {
@@ -62,7 +68,8 @@ public class RunelessRPG {
         }
         modEventBus.addListener(RunelessRPG::onAddPackFinders);
         NeoForge.EVENT_BUS.addListener(RunelessCommands::onRegisterCommands);
-        LOGGER.info("RunelessRPG {} loaded", modContainer.getModInfo().getVersion());
+        LOGGER.info("RunelessRPG {} loaded (rings and amulets: {})", modContainer.getModInfo().getVersion(),
+                Jewelry.isEnabled() ? "on" : "off, they need Curios API");
     }
 
     /**

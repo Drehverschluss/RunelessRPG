@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "runelessrpg:wellspring_band",
+      "required": false
+    },
+    {
+      "id": "runelessrpg:tranquil_pendant",
+      "required": false
+    },
+    {
+      "id": "runelessrpg:hungering_band",
+      "required": false
+    },
+    {
+      "id": "runelessrpg:arcane_echo",
+      "required": false
+    }
+  ]
+}

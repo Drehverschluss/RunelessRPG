@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "runelessrpg:wellspring_band",
+      "required": false
+    },
+    {
+      "id": "runelessrpg:hungering_band",
+      "required": false
+    },
+    {
+      "id": "runelessrpg:ascendant_signet",
+      "required": false
+    },
+    {
+      "id": "runelessrpg:bloodprice_ring",
+      "required": false
+    }
+  ]
+}

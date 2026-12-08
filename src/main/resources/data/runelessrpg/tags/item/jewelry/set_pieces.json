@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "runelessrpg:ascendant_signet",
+      "required": false
+    },
+    {
+      "id": "runelessrpg:ascendant_amulet",
+      "required": false
+    },
+    {
+      "id": "runelessrpg:bloodprice_ring",
+      "required": false
+    },
+    {
+      "id": "runelessrpg:bloodprice_talisman",
+      "required": false
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import com.drehverschluss.runelessrpg.config.RunelessServerConfig.ManaMode;
 import com.drehverschluss.runelessrpg.config.RunelessServerConfig.SpellInfinityMode;
 import com.drehverschluss.runelessrpg.cost.CastContext.Stage;
 import com.drehverschluss.runelessrpg.cost.SpellCostInfo.Source;
+import com.drehverschluss.runelessrpg.jewelry.Bloodprice;
 import com.drehverschluss.runelessrpg.mana.ManaManager;
 import com.drehverschluss.runelessrpg.potion.BorrowedPower;
 import net.minecraft.core.Holder;
@@ -283,7 +284,7 @@ public final class ManaCosts {
         if (affordable(player, settings, mana, amount, reference)) {
             return 0.0;
         }
-        double missing = amount - mana - debtLimit(player, settings, reference);
+        double missing = amount - Bloodprice.coverable(player, mana, amount) - mana - debtLimit(player, settings, reference);
         if (settings.manaMode() == ManaMode.DEBT) {
             missing = Math.min(missing, -mana);
         }
@@ -293,7 +294,8 @@ public final class ManaCosts {
     /**
      * Whether a player can pay {@code amount} for another mod's spell. With {@code allowDebt} the same rules as Spell
      * Engine spells apply ({@code manaMode}, {@code maxDebtPercent} of the amount, Borrowed Power); without it the full
-     * amount is needed. Creative players with {@code creativeFreeCasting} can always pay.
+     * amount is needed. The set bonus Bloodprice counts in both cases. Creative players with {@code creativeFreeCasting}
+     * can always pay.
      */
     public static boolean canAffordExternal(Player player, double amount, boolean allowDebt) {
         if (amount <= 0.0 || isCreativeFree(player)) {
@@ -303,7 +305,7 @@ public final class ManaCosts {
         if (allowDebt) {
             return affordable(player, CostSettings.forSide(player.level().isClientSide()), mana, amount, amount);
         }
-        return mana + EPSILON >= amount;
+        return mana + Bloodprice.coverable(player, mana, amount) + EPSILON >= amount;
     }
 
     /** Missing mana for {@link #canAffordExternal}; 0 if affordable. */
@@ -315,12 +317,14 @@ public final class ManaCosts {
         if (allowDebt) {
             return shortfall(player, CostSettings.forSide(player.level().isClientSide()), mana, amount, amount);
         }
-        return mana + EPSILON >= amount ? 0.0 : amount - mana;
+        double missing = amount - Bloodprice.coverable(player, mana, amount) - mana;
+        return missing <= EPSILON ? 0.0 : missing;
     }
 
     /**
      * Mana mode check. {@code reference} is the full cost of the spell (DEBT_LIMIT allows debt up to a percentage of it).
-     * Borrowed Power allows debt down to a percentage of max mana in every mode; the more generous rule wins.
+     * Borrowed Power allows debt down to a percentage of max mana in every mode; the more generous rule wins. With the
+     * set bonus Bloodprice, health pays the missing part first; only the rest has to fit into the debt.
      */
     public static boolean affordable(Player player, CostSettings settings, double mana, double amount, double reference) {
         if (amount <= 0.0) {
@@ -329,7 +333,8 @@ public final class ManaCosts {
         if (settings.manaMode() == ManaMode.DEBT && mana > EPSILON) {
             return true;
         }
-        return mana - amount + EPSILON >= -debtLimit(player, settings, reference);
+        double rest = amount - Bloodprice.coverable(player, mana, amount);
+        return rest <= EPSILON || mana - rest + EPSILON >= -debtLimit(player, settings, reference);
     }
 
     /**

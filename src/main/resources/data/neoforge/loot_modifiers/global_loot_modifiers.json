@@ -1,6 +1,7 @@
 {
   "replace": false,
   "entries": [
-    "runelessrpg:remove_disabled_enchantments"
+    "runelessrpg:remove_disabled_enchantments",
+    "runelessrpg:jewelry"
   ]
 }

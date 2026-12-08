@@ -1,8 +1,12 @@
 package com.drehverschluss.runelessrpg;
 
+import com.drehverschluss.runelessrpg.client.AscendanceIcon;
 import com.drehverschluss.runelessrpg.client.ClientManaState;
+import com.drehverschluss.runelessrpg.client.JewelryTooltip;
 import com.drehverschluss.runelessrpg.client.ManaOrbRenderer;
 import com.drehverschluss.runelessrpg.client.ManaOrbSparkle;
+import com.drehverschluss.runelessrpg.jewelry.Ascendance;
+import com.drehverschluss.runelessrpg.jewelry.Jewelry;
 import com.drehverschluss.runelessrpg.orb.ManaOrb;
 import com.drehverschluss.runelessrpg.client.PotionTooltip;
 import com.drehverschluss.runelessrpg.client.config.RunelessClientConfig;
@@ -18,6 +22,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
@@ -29,6 +34,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
@@ -56,6 +62,12 @@ public class RunelessRPGClient {
         NeoForge.EVENT_BUS.addListener(ManaHudTooltip::onScreenRender);
         NeoForge.EVENT_BUS.addListener(PotionTooltip::onItemTooltip);
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> ClientManaState.reset());
+        if (Jewelry.isEnabled()) {
+            NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, JewelryTooltip::onItemTooltip);
+            NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> Jewelry.resetClient());
+            modEventBus.addListener(RegisterClientExtensionsEvent.class,
+                    event -> event.registerMobEffect(new AscendanceIcon(), Ascendance.EFFECT.get()));
+        }
     }
 
     private static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {

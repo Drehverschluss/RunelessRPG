@@ -148,6 +148,9 @@ dependencies {
     compileOnly("dev.shadowsoffire:Placebo:${placebo_version}") { transitive = false }
     compileOnly("dev.shadowsoffire:ApothicAttributes:${apothic_attributes_version}") { transitive = false }
 
+    // Curios API (optional): rings and amulets (compat/curios); without Curios these items do not exist
+    compileOnly("maven.modrinth:curios:${curios_version}") { transitive = false }
+
     // Local test mods, only present in the dev runs
     localRuntime fileTree(dir: 'libs/test', include: '*.jar')
 }
@@ -168,6 +171,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_description        : mod_description,
             spell_engine_version_range: spell_engine_version_range,
             apotheosis_version_range: apotheosis_version_range,
+            curios_version_range: curios_version_range,
     ]
     inputs.properties replaceProperties
     expand replaceProperties

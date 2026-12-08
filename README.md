@@ -18,8 +18,8 @@ hotbar, docked at Miki's Fantasy HUD when it is installed.
 > **Client & Server required.** Mana, costs and the mana display need the mod on the server and on every client, in
 > the same version.
 >
-> **Spell Engine required, everything else optional.** Miki's Fantasy HUD, Apotheosis and the RPG Series class mods
-> are picked up when they are installed.
+> **Spell Engine required, everything else optional.** Curios API, Miki's Fantasy HUD, Apotheosis and the RPG Series
+> class mods are picked up when they are installed.
 >
 > **Built for pack developers.** Base values, the cost per spell tier, categories, multipliers and the mana mode are
 > config options; categories are spell tags; single spells can get their own cost from a datapack. The full
@@ -34,6 +34,7 @@ hotbar, docked at Miki's Fantasy HUD when it is installed.
 | ![Spell tooltip with mana cost](docs/images/tooltip-spell-costs.png) | ![Layout editor](docs/images/hud-editor.png) |
 | ![Attributes on gear](docs/images/tooltip-attributes.png) | ![Mana potions](docs/images/potion-effects.png) |
 | ![Mana orbs on the ground](docs/images/mana-orbs.png) | ![Potion of Mana Harvest](docs/images/tooltip-potion-mana-harvest.png) |
+| ![Rings and amulets](docs/images/jewelry.png) | ![Set tooltip](docs/images/tooltip-jewelry-set.png) |
 
 ## How it works
 
@@ -50,7 +51,7 @@ anything is sent to the server.
 
 1. Install NeoForge `21.1` for Minecraft `1.21.1`.
 2. Install Spell Engine (it brings Spell Power, Cloth Config and playerAnimator).
-3. Put `runelessrpg-0.2.0.jar` into the `mods` folder of the **server and of every client**.
+3. Put `runelessrpg-0.5.0.jar` into the `mods` folder of the **server and of every client**.
 4. Optional: install any of the mods below; RunelessRPG picks them up automatically.
 
 | Mod | Tested version | Needed |
@@ -61,6 +62,8 @@ anything is sent to the server.
 | Apotheosis | `1.21.1-8.9.0` | optional (six affixes, own affix type) |
 | Apothic Attributes | `1.21.1-2.11.0` | optional (comes with Apotheosis) |
 | Placebo | `1.21.1-9.9.4` | optional (comes with Apotheosis) |
+| Curios API | `9.5.1+1.21.1` | optional (rings, amulets and sets; also Accessories `1.1.0-beta.54` with its Curios compatibility layer `0.1.13`) |
+| Jewelry (RPG Series) | `2.5.1+1.21.1` | optional (the rings and amulets drop with its jewelry) |
 | Gearscope | `0.3.0` | optional (shows the attribute icons) |
 | Runes | `1.3.2+1.21.1` | optional (rune costs are recognized by its tag) |
 | Wizards, Paladins & Priests, Rogues & Warriors, Archers | `3.1.3` | optional (their spells and skills cost mana) |
@@ -118,6 +121,15 @@ whether to take it or leave it to a team mate. Full orbs sparkle gold and pulse 
 (area spells) give fewer orbs. Without the potion no orbs drop by default; packs can switch on a base chance, per-mob
 values and boss tags. More: [Wiki → Mana Orbs](https://github.com/Drehverschluss/RunelessRPG/wiki/Mana-Orbs).
 
+### Rings, amulets and sets
+
+With Curios API there are four unique rings and amulets, for example the Wellspring Band with +20 % Max Mana, and two sets
+of a ring and an amulet. **Ascendant**: every spell you cast adds a charge (up to 5) that gives +8 % Overcharge; the
+charges are gone 4 seconds after your last cast. **Bloodprice**: missing mana is paid with health, 1 health per 2 mana,
+down to 30 %. Every piece can be worn only once, only one set bonus is active at a time, and all of them are loot only.
+Without Curios API the items do not exist. More:
+[Wiki → Jewelry and sets](https://github.com/Drehverschluss/RunelessRPG/wiki/Jewelry-and-Sets).
+
 ### Apotheosis
 
 With Apotheosis, six affixes for the six attributes; the spell weapon affixes only roll on spell weapons thanks to an
@@ -135,10 +147,11 @@ switched off with one warning and the rest keeps working. More:
 | | `channel` | `channelCostMode` (`DRAIN` / `START` / `END`), `cooldownOnChannelAbort` |
 | | `overcharge`, `mana_leech`, `spell_infinity`, `potions` | Factors and values of these features |
 | | `mana_orbs` | `enabled`, `orbManaPercent` (3), `maxOrbsPerStack` (5), `killBaseChancePercent` (0), `killChancePercentPerLevel` (50), `bossHitChancePercentPerLevel` (10), `bossHitCooldownSeconds` (3) |
+| `runelessrpg-jewelry-server.toml` (only with Curios API) | one per item, `ascendant_set`, `bloodprice_set`, `loot` | Values of the rings and amulets, `maxCharges` (5), `overchargePercentPerCharge` (8), `chargeSeconds` (4), `manaPerHealth` (2), `minHealthPercent` (30), loot `mode` (`AUTO` / `ALWAYS` / `OFF`), tables and chances |
 | `runelessrpg-common.toml` | `brewing` | Brewing ingredients |
 | `runelessrpg-client.toml` | `hud`, `text`, `flash`, `mana_orbs` | Style, anchor, offsets, scale, colors, mana number, flash, `fullOrbEffect` (`BOTH` / `SPARKLES` / `PULSE` / `NONE`) |
 
-The server config is sent to the clients and applies while the game runs. All options:
+The server configs are sent to the clients and apply while the game runs. All options:
 [Wiki → Configuration](https://github.com/Drehverschluss/RunelessRPG/wiki/Configuration).
 
 ## Data-driven customization
@@ -154,6 +167,7 @@ The server config is sent to the clients and applies while the game runs. All op
 | `data/<ns>/runelessrpg/mana_orbs/*.json` | Mana orb chance factor, count and base chance per mob or entity tag |
 | `data/runelessrpg/tags/entity_type/no_mana_orbs.json`, `mana_orb_bosses.json` | Mobs that never drop orbs; bosses (orbs from hits, contains `#c:bosses`) |
 | `data/runelessrpg/tags/damage_type/mana_orbs/ignored_damage.json` | Damage types that never create orbs from boss hits (thorns) |
+| `data/runelessrpg/tags/item/jewelry/uniques.json`, `set_pieces.json` | Rings and amulets in the RPG Series loot tags and in RunelessRPG's own loot |
 | `data/runelessrpg/enchantment/*.json`, `data/runelessrpg/affixes/**` | Enchantments and Apotheosis affixes |
 | `config/runelessrpg/spell_costs_report.json` | Generated overview of all spells with category and base cost |
 
@@ -168,6 +182,10 @@ KubeJS: [Wiki → API and events](https://github.com/Drehverschluss/RunelessRPG/
   cast by summons and mobs never cost anything.
 - **Miki's Fantasy HUD**: four docking anchors, two styles made for its diamonds, drawn behind its artwork with the
   number in front.
+- **Curios API**, or Accessories with its Curios compatibility layer: rings, amulets and sets. RunelessRPG gives the player
+  one ring and one necklace slot.
+- **Jewelry (RPG Series)**: the rings and amulets are in the RPG Series loot tags; without it they have their own loot.
+- **Ranged Weapon API**: attack speed and attack damage on the rings also count for bows and crossbows.
 - **Apotheosis**: six affixes and the affix type `runelessrpg:attribute`, guarded by the load condition
   `runelessrpg:apotheosis_integration`.
 - **RPG Series equipment configs, Dungeon Difficulty, KubeJS**: the attributes are normal attributes; examples in
@@ -175,7 +193,7 @@ KubeJS: [Wiki → API and events](https://github.com/Drehverschluss/RunelessRPG/
 - **Gearscope** shows the attribute icons.
 - **Boss mods**: bosses in `#c:bosses` (Cataclysm, Bosses of Mass Destruction, Mowzie's Mobs, vanilla) use the boss
   rules for mana orbs automatically; others can be added to `#runelessrpg:mana_orb_bosses`.
-- **Just Enough Effect Descriptions (JEED)** shows short descriptions of all five effects.
+- **Just Enough Effect Descriptions (JEED)** shows short descriptions of all effects.
 - **Other mana systems**: since 0.4.0 an experimental API lets another mod share one mana pool with RunelessRPG
   (replaceable storage, debt account, cost helpers, Spell Mana Leech for its spells, display unit), see
   [Wiki → API and events](https://github.com/Drehverschluss/RunelessRPG/wiki/API-and-Events#other-mana-systems). Since 0.4.1 it also gives the overcharge cost factor and bonus for their spells.
@@ -193,12 +211,13 @@ KubeJS: [Wiki → API and events](https://github.com/Drehverschluss/RunelessRPG/
 | `impact` | Overcharge, Mana Leech and Spell Mana Leech, origin of spell hits |
 | `potion` | Effects, potions, brewing, Borrowed Power |
 | `orb` | Mana orb entity, drop rules for kills and boss hits, per-mob data files |
+| `jewelry` | Rings, amulets, set bonuses, their config and loot |
 | `item` | The placeholder item `runelessrpg:mana` (shown as the missing item) |
 | `config` | Server and common config |
 | `command` | `/runelessrpg` |
 | `network` | Payloads and their registration |
 | `client`, `client.hud`, `client.screen`, `client.config` | Tooltips, mana display, mana number, layout editor, client config, mana orb look and sparkles |
-| `compat.*` | Apotheosis integration; only loaded when Apotheosis is installed |
+| `compat.*` | Apotheosis and Curios integration; only loaded when the mod is installed |
 | `mixin` | Spell Engine and vanilla hooks (no `@Overwrite`, no `@Redirect`) |
 | `util` | Cost formatting |
 
@@ -207,7 +226,7 @@ KubeJS: [Wiki → API and events](https://github.com/Drehverschluss/RunelessRPG/
 Requires Java 21.
 
 - Spell Engine and Spell Power are compiled against from the Modrinth Maven (`maven.modrinth:*`), Apotheosis, Apothic
-  Attributes and Placebo from the Shadows of Fire Maven. No local jars are needed to build.
+  Attributes and Placebo from the Shadows of Fire Maven, Curios API from the Modrinth Maven. No local jars are needed to build.
 - For the dev runs, every jar in `libs/test/` (git-ignored) is added via `localRuntime`, so `runClient` and `runServer`
   behave like the target modpack. Put Spell Engine and the mods you want to test with there; jars in subfolders are not
   loaded.
@@ -234,7 +253,9 @@ Requires Java 21.
    Mana Sickness is active.
 8. With Apotheosis, Apothic Attributes and Placebo in `libs/test/`: affixed armor and staffs can roll the RunelessRPG
    affixes; staffs never get Mana Leech, swords never get the spell weapon affixes.
-9. `runServer` and connect with `runClient` (multiplayer, `localhost`).
+9. With Curios API in `libs/test/`: put on both Bloodprice pieces, `/runelessrpg mana @s set 0` and cast Fireball: it costs
+   2 health. A second Wellspring Band cannot be put on next to the first one.
+10. `runServer` and connect with `runClient` (multiplayer, `localhost`).
 
 ## License and credits
 

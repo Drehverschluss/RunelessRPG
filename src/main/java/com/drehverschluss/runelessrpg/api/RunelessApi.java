@@ -8,6 +8,8 @@ import com.drehverschluss.runelessrpg.cost.ManaCosts;
 import com.drehverschluss.runelessrpg.cost.SpellCostInfo;
 import com.drehverschluss.runelessrpg.impact.ForeignSpellHits;
 import com.drehverschluss.runelessrpg.impact.Overcharge;
+import com.drehverschluss.runelessrpg.jewelry.Ascendance;
+import com.drehverschluss.runelessrpg.jewelry.Bloodprice;
 import com.drehverschluss.runelessrpg.mana.ManaManager;
 import com.drehverschluss.runelessrpg.potion.BorrowedPower;
 import com.drehverschluss.runelessrpg.util.DisplayUnit;
@@ -201,7 +203,8 @@ public final class RunelessApi {
     /**
      * Whether the player can pay {@code amount} mana for another mod's spell (client and server). With {@code allowDebt}
      * the rules of Spell Engine spells apply: {@code manaMode}, {@code maxDebtPercent} (of {@code amount}), Borrowed Power.
-     * Without it the full amount is needed. Creative players can always pay with {@code creativeFreeCasting}.
+     * Without it the full amount is needed. Creative players can always pay with {@code creativeFreeCasting}. Since 0.5.0
+     * the set bonus Bloodprice counts here too: health pays what the mana does not cover, before any debt.
      *
      * @apiNote Experimental: may still change in later versions.
      */
@@ -223,7 +226,8 @@ public final class RunelessApi {
     /**
      * Pays {@code amount} mana for another mod's spell if {@link #canAfford} allows it (server only), reason
      * {@link ManaChangeEvent.Reason#EXTERNAL}. With {@code allowDebt} the mana may go below 0 within the same rules.
-     * Creative players with {@code creativeFreeCasting} pay nothing.
+     * Creative players with {@code creativeFreeCasting} pay nothing. Since 0.5.0 every call with an amount above 0 counts as
+     * one cast for the set bonus Ascendant; calls exactly 10 ticks apart with the same price count as one continuous spell.
      *
      * @return {@code true} if paid (or free), {@code false} if the player could not pay; nothing is changed then
      * @apiNote Experimental: may still change in later versions.
@@ -233,9 +237,13 @@ public final class RunelessApi {
         if (!ManaCosts.canAffordExternal(player, amount, allowDebt)) {
             return false;
         }
-        if (amount > 0.0 && !ManaCosts.isCreativeFree(player)) {
-            boolean debt = allowDebt && ManaCosts.allowsDebt(player, CostSettings.server());
-            ManaManager.spendForSpell(player, amount, debt, true, ManaChangeEvent.Reason.EXTERNAL);
+        if (amount > 0.0) {
+            if (!ManaCosts.isCreativeFree(player)) {
+                boolean debt = allowDebt && ManaCosts.allowsDebt(player, CostSettings.server());
+                double rest = Bloodprice.pay(player, ManaManager.getMana(player), amount);
+                ManaManager.spendForSpell(player, rest, debt, true, ManaChangeEvent.Reason.EXTERNAL);
+            }
+            Ascendance.onExternalCast(player, amount);
         }
         return true;
     }

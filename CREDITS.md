@@ -51,6 +51,11 @@ SOFTWARE.
 
 The six attribute icons (`assets/runelessrpg/textures/attribute_icon/*.png`) are my own work and fall under the MIT License of RunelessRPG.
 
+## Rings and amulets
+
+The eight item textures of the rings and amulets (`assets/runelessrpg/textures/item/*.png` except `mana.png`) and the effect
+icon `assets/runelessrpg/textures/mob_effect/ascendance.png` are made for RunelessRPG with PixelLab.
+
 ## Spell cost report
 
 - The idea of a generated cost overview (`spell_costs_report.json`) is inspired by **Savaru's Mana** by RowLan_232oO.
@@ -78,6 +83,9 @@ damage type tags, mod ids in `neoforge:mod_loaded` conditions).
   registers an affix type and six affixes when it is installed. Only compiled against their API, not bundled.
 - [Apothic Attributes](https://www.curseforge.com/minecraft/mc-mods/apothic-attributes) by Shadows_of_Fire (MIT):
   optional, comes with Apotheosis. Not bundled.
+- [Curios API](https://www.curseforge.com/minecraft/mc-mods/curios) by TheIllusiveC4 (LGPL-3.0-or-later): optional; the rings
+  and amulets only exist with it. Only compiled against its API, not bundled.
+- Jewelry and Ranged Weapon API by Daedelus: optional; loot tags and attributes are used by id. Not bundled.
 - Miki's Fantasy HUD by Miki (All Rights Reserved): optional; the mana display can dock to its frames. RunelessRPG reads a
   few of its state flags by reflection; nothing of it is bundled.
 - [Gearscope](https://github.com/Drehverschluss/Gearscope) by Drehverschluss (MIT): optional; shows the attribute

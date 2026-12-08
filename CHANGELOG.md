@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.5.0
+
+### Unique rings and amulets
+
+- Four unique rings and amulets, only with Curios API (Accessories works through its Curios compatibility layer):
+  - Wellspring Band (ring): +20 % Max Mana, +8 Max Mana, +0.2 mana per second. The 20 % count on the base value plus all flat bonuses.
+  - Tranquil Pendant (necklace): +12 Max Mana, +10 % Mana Regeneration, −6 % Mana Cost.
+  - Hungering Band (ring): +2 % Mana Leech, +5 % Attack Speed, +8 Max Mana.
+  - Arcane Echo (necklace): +1.5 % Spell Mana Leech, +8 % Spell Power of all schools, +3 % Spell Critical Chance.
+- Every piece can be worn only once, also with several ring slots. The values count in the slot, never in the hand.
+- With Ranged Weapon API, attack speed and attack damage on the rings also count for bows and crossbows.
+- RunelessRPG gives the player one ring and one necklace slot.
+
+### Two sets
+
+- **Ascendant** for spellcasters: Ascendant Signet (+10 % Overcharge, +4 % Spell Haste) and Ascendant Amulet (+15 Max Mana, +10 % Spell Critical Damage). Set bonus: every cast that costs mana adds a charge, up to 5, and each charge gives +8 % Overcharge. All charges are gone 4 seconds after the last cast or channel tick. The new effect Ascendance shows them.
+- **Bloodprice** for melee and ranged: Bloodprice Ring (+6 % Attack Damage, +1.5 % Mana Leech) and Bloodprice Talisman (+4 Max Health, +10 Max Mana). Set bonus: missing mana is paid with health, 1 health per 2 mana, down to 30 % of max health. It comes after mana and before any debt (Borrowed Power, debt modes), and it never kills by itself.
+- Only one set bonus is active at a time: the set that was complete first.
+- The tooltip of a set piece shows both pieces with a check mark for what you wear, and the bonus.
+
+### Loot and config
+
+- Loot only, no recipes. With Jewelry (RPG Series) the single uniques are in the RPG Series loot tag for tier 3 accessories and the set pieces in the one for tier 4. Without Jewelry they are in bastion, stronghold library, mansion, ancient city, ominous trial chamber and end city loot.
+- New config file `runelessrpg-jewelry-server.toml` (only with Curios API) with all values, both set bonuses and RunelessRPG's own loot tables and chances.
+- New item tags `#runelessrpg:jewelry/uniques` and `#runelessrpg:jewelry/set_pieces`.
+
+### API
+
+- `canAfford`, `getMissingMana` and `spend` include Bloodprice, and every `spend` above 0 counts as a cast for Ascendant. So both set bonuses also work for Iron's and Ars spells with RunelessRPG Mana Bridge 0.2.0. No signatures changed.
+
+### Without Curios API nothing changes
+
+- Same values, configs and display as 0.4.3, and the new items do not exist.
+- Same network protocol as 0.4.0 to 0.4.3 (11): without Curios API, clients and servers with 0.4.3 and 0.5.0 work together. With Curios API both need 0.5.0.
+
 ## 0.4.3
 
 ### API for HUD mods

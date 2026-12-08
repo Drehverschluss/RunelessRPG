@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "runelessrpg:tranquil_pendant",
+      "required": false
+    },
+    {
+      "id": "runelessrpg:arcane_echo",
+      "required": false
+    },
+    {
+      "id": "runelessrpg:ascendant_amulet",
+      "required": false
+    },
+    {
+      "id": "runelessrpg:bloodprice_talisman",
+      "required": false
+    }
+  ]
+}

@@ -2,6 +2,8 @@ package com.drehverschluss.runelessrpg.cost;
 
 import com.drehverschluss.runelessrpg.RunelessRPG;
 import com.drehverschluss.runelessrpg.config.RunelessServerConfig.ChannelCostMode;
+import com.drehverschluss.runelessrpg.jewelry.Ascendance;
+import com.drehverschluss.runelessrpg.jewelry.Bloodprice;
 import com.drehverschluss.runelessrpg.mana.ManaManager;
 import com.drehverschluss.runelessrpg.network.ManaInsufficientPayload;
 import net.minecraft.core.Holder;
@@ -50,7 +52,17 @@ public final class ManaCastHandler {
             return;
         }
         SpellCostInfo info = ManaCosts.resolve(player.level(), holder);
-        if (!info.costsMana() || ManaCosts.isCreativeFree(player)) {
+        if (!info.costsMana()) {
+            return;
+        }
+        payCast(player, holder, info);
+        if (!info.channeled()) {
+            Ascendance.onCast(player); // after the payment; channeled spells count with their first tick
+        }
+    }
+
+    private static void payCast(ServerPlayer player, Holder<Spell> holder, SpellCostInfo info) {
+        if (ManaCosts.isCreativeFree(player)) {
             return;
         }
         CostSettings settings = CostSettings.server();
@@ -70,14 +82,27 @@ public final class ManaCastHandler {
     /** A channel tick that passed the check and is being performed. */
     public static void onChannelTick(ServerPlayer player, Holder<Spell> holder) {
         SpellCostInfo info = ManaCosts.resolve(player.level(), holder);
+        if (!info.costsMana() || !info.channeled()) {
+            return;
+        }
+        payChannelTick(player, holder, info);
+        if (((SpellCaster.Player) player).getInteractor().channelTickIndex() == 0) {
+            Ascendance.onCast(player);
+        } else {
+            Ascendance.onChannelTick(player);
+        }
+    }
+
+    private static void payChannelTick(ServerPlayer player, Holder<Spell> holder, SpellCostInfo info) {
         CostSettings settings = CostSettings.server();
-        if (!info.costsMana() || !info.channeled() || ManaCosts.isCreativeFree(player) || settings.channelCostMode() != ChannelCostMode.DRAIN) {
+        if (ManaCosts.isCreativeFree(player) || settings.channelCostMode() != ChannelCostMode.DRAIN) {
             return;
         }
         double total = ManaCosts.cost(player, holder, info);
         double perTick = ManaCosts.costPerChannelTick(player, holder, total);
         if (perTick > 0.0) {
-            ManaManager.spendForSpell(player, perTick, ManaCosts.allowsDebt(player, settings), false);
+            double rest = Bloodprice.pay(player, ManaManager.getMana(player), perTick);
+            ManaManager.spendForSpell(player, rest, ManaCosts.allowsDebt(player, settings), false);
         }
     }
 
@@ -153,7 +178,8 @@ public final class ManaCastHandler {
 
     private static void spend(ServerPlayer player, double amount, CostSettings settings) {
         if (amount > 0.0) {
-            ManaManager.spendForSpell(player, amount, ManaCosts.allowsDebt(player, settings));
+            double rest = Bloodprice.pay(player, ManaManager.getMana(player), amount);
+            ManaManager.spendForSpell(player, rest, ManaCosts.allowsDebt(player, settings));
         }
     }
 
